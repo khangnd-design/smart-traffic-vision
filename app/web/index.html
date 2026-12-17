@@ -1,0 +1,467 @@
+<!doctype html>
+<html lang="vi" data-theme="dark">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Smart Traffic Vision — Traffic Operations Console</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <svg class="brand-mark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
+        <rect x="3" y="3" width="18" height="18" rx="3" />
+        <path d="M3 14h18" />
+        <circle cx="8.5" cy="8.5" r="1.5" fill="currentColor" stroke="none" />
+        <circle cx="15.5" cy="8.5" r="1.5" fill="currentColor" stroke="none" />
+        <path d="M8 17.5h8" />
+      </svg>
+      <div class="brand-text">
+        <span class="brand-title">Smart Traffic Vision</span>
+        <span class="brand-sub">Operations &amp; Telemetry Console</span>
+      </div>
+    </div>
+
+    <nav class="nav-tabs" role="tablist" aria-label="Chức năng chính">
+      <button class="nav-tab is-active" data-view="image" role="tab" aria-selected="true" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
+          <rect x="3" y="4" width="18" height="16" rx="2" />
+          <circle cx="8.5" cy="9.5" r="1.5" />
+          <path d="m21 15-4.5-4.5L9 18" />
+        </svg>
+        <span>Phân tích Ảnh</span>
+        <kbd>1</kbd>
+      </button>
+      <button class="nav-tab" data-view="video" role="tab" aria-selected="false" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
+          <rect x="2" y="5" width="14" height="14" rx="2" />
+          <path d="m16 10 6-3.5v11L16 14z" />
+        </svg>
+        <span>Lưu lượng Video</span>
+        <kbd>2</kbd>
+      </button>
+      <button class="nav-tab" data-view="benchmark" role="tab" aria-selected="false" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
+          <path d="M4 20V10" />
+          <path d="M10 20V4" />
+          <path d="M16 20v-7" />
+          <path d="M22 20H2" />
+        </svg>
+        <span>Benchmark Mô hình</span>
+        <kbd>3</kbd>
+      </button>
+    </nav>
+
+    <div class="topbar-meta">
+      <div class="status-pill" id="gpu-badge" title="Trạng thái phần cứng suy luận">
+        <span class="status-dot" id="gpu-dot"></span>
+        <span id="gpu-label">Đang kiểm tra...</span>
+      </div>
+      <button class="icon-btn" id="theme-toggle" type="button" title="Chuyển giao diện Sáng / Tối" aria-label="Chuyển giao diện Sáng / Tối">
+        <svg id="theme-icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
+          <circle cx="12" cy="12" r="4" />
+          <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
+        </svg>
+        <svg id="theme-icon-moon" class="hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
+          <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+        </svg>
+      </button>
+      <a class="docs-link" href="/docs" target="_blank" rel="noopener">
+        <span>API Docs</span>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
+          <path d="M7 17 17 7M9 7h8v8" />
+        </svg>
+      </a>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <!-- VIEW 1: IMAGE INSPECTION -->
+    <section id="view-image" class="view is-active" aria-label="Phân tích ảnh giao thông">
+      <div class="split-layout">
+        <div class="stage-col">
+          <div class="stage-toolbar">
+            <div class="segmented" id="img-mode-group" role="group" aria-label="Chế độ hiển thị ảnh">
+              <button class="seg-btn is-active" data-mode="annotated" type="button">Kết quả</button>
+              <button class="seg-btn" data-mode="compare" type="button">So sánh Gốc / Nhãn</button>
+              <button class="seg-btn" data-mode="original" type="button">Ảnh gốc</button>
+            </div>
+
+            <div class="filter-pills" id="img-class-filters" role="group" aria-label="Lọc lớp đối tượng">
+              <button class="pill is-active" data-class="all" type="button">Tất cả</button>
+              <button class="pill" data-class="vehicle" type="button"><span class="swatch" style="--c:#3b82f6"></span>vehicle</button>
+              <button class="pill" data-class="bus" type="button"><span class="swatch" style="--c:#f59e0b"></span>bus</button>
+              <button class="pill" data-class="pedestrian" type="button"><span class="swatch" style="--c:#a855f7"></span>pedestrian</button>
+              <button class="pill" data-class="cyclist" type="button"><span class="swatch" style="--c:#10b981"></span>cyclist</button>
+              <button class="pill" data-class="construction" type="button"><span class="swatch" style="--c:#ef4444"></span>construction</button>
+            </div>
+
+            <label class="upload-trigger" for="img-file-input">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
+                <path d="M12 16V4M7 9l5-5 5 5M4 20h16" />
+              </svg>
+              <span>Tải ảnh lên</span>
+              <input id="img-file-input" type="file" accept="image/jpeg,image/png,image/webp" hidden />
+            </label>
+          </div>
+
+          <div class="viewport-frame dot-grid" id="img-dropzone">
+            <div class="viewport-empty" id="img-empty">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+                <rect x="3" y="4" width="18" height="16" rx="2" />
+                <path d="m3 15 5-5 4 4 3-3 6 6" />
+              </svg>
+              <p>Kéo thả ảnh CCTV vào đây hoặc chọn ảnh mẫu bên dưới</p>
+            </div>
+
+            <div class="image-stage-wrap hidden" id="img-stage-wrap">
+              <img id="img-base" alt="Ảnh giao thông đầu vào" />
+              <canvas id="img-overlay-canvas" class="overlay-canvas"></canvas>
+              <div class="compare-curtain hidden" id="img-compare-curtain">
+                <img id="img-compare-top" alt="Ảnh gắn nhãn so sánh" />
+              </div>
+              <div class="compare-divider hidden" id="img-compare-divider" tabindex="0" role="slider" aria-label="Thanh kéo so sánh gốc và nhãn" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50">
+                <div class="compare-knob">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                    <path d="m9 18-6-6 6-6M15 6l6 6-6 6" />
+                  </svg>
+                </div>
+              </div>
+            </div>
+
+            <div class="viewport-caption" id="img-caption">
+              <span class="mono" id="img-filename">—</span>
+              <span class="mono" id="img-dims">—</span>
+            </div>
+          </div>
+
+          <div class="sample-strip-section">
+            <div class="section-head">
+              <span class="eyebrow">Ảnh CCTV mẫu (tập Test)</span>
+              <span class="hint-text">Nhấn để nhận diện ngay</span>
+            </div>
+            <div class="sample-strip" id="img-sample-strip"></div>
+          </div>
+        </div>
+
+        <aside class="inspector-rail">
+          <div class="rail-section">
+            <div class="section-head">
+              <span class="eyebrow">Cấu hình Suy luận</span>
+            </div>
+            <div class="field">
+              <label for="img-model-select">Mô hình nhận diện</label>
+              <select id="img-model-select" class="select-input"></select>
+            </div>
+            <div class="slider-row">
+              <div class="slider-head">
+                <label for="img-conf">Confidence</label>
+                <span class="mono val" id="img-conf-val">0.25</span>
+              </div>
+              <input id="img-conf" type="range" min="0.05" max="0.90" step="0.05" value="0.25" />
+            </div>
+            <div class="slider-row">
+              <div class="slider-head">
+                <label for="img-iou">NMS IoU</label>
+                <span class="mono val" id="img-iou-val">0.45</span>
+              </div>
+              <input id="img-iou" type="range" min="0.10" max="0.90" step="0.05" value="0.45" />
+            </div>
+            <button class="btn-primary" id="img-run-btn" type="button">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <polygon points="6 4 20 12 6 20 6 4" />
+              </svg>
+              <span>Phân tích ảnh</span>
+            </button>
+          </div>
+
+          <div class="rail-section">
+            <div class="section-head">
+              <span class="eyebrow">Telemetry</span>
+              <span class="mono meta-tag" id="img-device-tag">—</span>
+            </div>
+            <div class="kpi-row-3">
+              <div class="kpi-cell">
+                <span class="kpi-label">Đối tượng</span>
+                <span class="kpi-value mono" id="img-total-val">0</span>
+              </div>
+              <div class="kpi-cell">
+                <span class="kpi-label">Độ trễ</span>
+                <span class="kpi-value mono" id="img-latency-val">—</span>
+              </div>
+              <div class="kpi-cell">
+                <span class="kpi-label">Hiển thị</span>
+                <span class="kpi-value mono" id="img-filtered-val">0</span>
+              </div>
+            </div>
+            <div class="alert-stack" id="img-alerts"></div>
+          </div>
+
+          <div class="rail-section">
+            <div class="section-head">
+              <span class="eyebrow">Phân bố 5 lớp</span>
+            </div>
+            <div class="class-bars" id="img-class-bars"></div>
+          </div>
+
+          <div class="rail-section rail-grow">
+            <div class="section-head">
+              <span class="eyebrow">Chi tiết Bounding Box</span>
+              <div class="inline-actions">
+                <button class="btn-ghost" id="img-dl-jpg" type="button" disabled>JPG</button>
+                <button class="btn-ghost" id="img-dl-json" type="button" disabled>JSON</button>
+              </div>
+            </div>
+            <div class="table-scroll">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>#</th>
+                    <th>Lớp</th>
+                    <th class="num">Conf</th>
+                    <th class="num">Tọa độ (xyxy)</th>
+                  </tr>
+                </thead>
+                <tbody id="img-det-tbody">
+                  <tr><td colspan="4" class="empty-cell">Chưa có dữ liệu nhận diện</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- VIEW 2: VIDEO TRACKING & LINE COUNTING -->
+    <section id="view-video" class="view" aria-label="Theo dõi và đếm lưu lượng video">
+      <div class="split-layout">
+        <div class="stage-col">
+          <div class="stage-toolbar">
+            <div class="segmented" id="vid-stage-tabs" role="group" aria-label="Chế độ video">
+              <button class="seg-btn is-active" data-stage="line" type="button">Chỉnh vạch đếm</button>
+              <button class="seg-btn" data-stage="player" type="button">Video kết quả</button>
+            </div>
+
+            <div class="preset-group" id="line-presets">
+              <span class="hint-text">Mẫu vạch:</span>
+              <button class="pill" data-preset="low" type="button">Ngang 60%</button>
+              <button class="pill" data-preset="mid" type="button">Ngang 45%</button>
+              <button class="pill" data-preset="diag" type="button">Chéo làn</button>
+            </div>
+
+            <span class="mono coord-readout" id="line-coord-readout">P1(0.10, 0.60) → P2(0.90, 0.60)</span>
+          </div>
+
+          <div class="viewport-frame dot-grid" id="vid-stage-box">
+            <div id="vid-line-pane" class="canvas-pane">
+              <canvas id="line-editor-canvas"></canvas>
+              <div class="canvas-hint">Kéo 2 đầu tròn màu hổ phách trên khung hình để đặt vị trí vạch đếm (hướng IN / OUT tự động cập nhật)</div>
+            </div>
+            <div id="vid-player-pane" class="player-pane hidden">
+              <video id="vid-result-player" controls playsinline preload="metadata"></video>
+              <div class="viewport-empty hidden" id="vid-player-empty">
+                <p>Chưa có video kết quả. Nhấn "Chạy phân tích Video" ở cột phải.</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="chart-panel">
+            <div class="section-head">
+              <span class="eyebrow">Lưu lượng qua vạch theo mốc 5 giây</span>
+              <div class="chart-legend">
+                <span><i class="swatch" style="--c:#10b981"></i>Chiều IN</span>
+                <span><i class="swatch" style="--c:#ef4444"></i>Chiều OUT</span>
+              </div>
+            </div>
+            <div class="svg-chart-wrap" id="vid-timeline-chart"></div>
+          </div>
+        </div>
+
+        <aside class="inspector-rail">
+          <div class="rail-section">
+            <div class="section-head">
+              <span class="eyebrow">Nguồn Video &amp; Tham số</span>
+            </div>
+            <div class="segmented full" id="vid-source-toggle">
+              <button class="seg-btn is-active" data-source="sample" type="button">Video mẫu (1080p)</button>
+              <button class="seg-btn" data-source="upload" type="button">Tải video .mp4</button>
+            </div>
+
+            <label class="file-drop-mini hidden" id="vid-upload-box" for="vid-file-input">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
+                <path d="M12 16V4M7 9l5-5 5 5M4 20h16" />
+              </svg>
+              <span id="vid-upload-name">Chọn file .mp4 / .avi / .mov</span>
+              <input id="vid-file-input" type="file" accept="video/mp4,video/quicktime,video/x-msvideo,.mp4,.avi,.mov" hidden />
+            </label>
+
+            <div class="field-grid-2">
+              <div class="field">
+                <label for="vid-model-select">Mô hình</label>
+                <select id="vid-model-select" class="select-input"></select>
+              </div>
+              <div class="field">
+                <label for="vid-stride">Stride</label>
+                <select id="vid-stride" class="select-input">
+                  <option value="1">1x (Đầy đủ)</option>
+                  <option value="2">2x (Nhanh x2)</option>
+                  <option value="3">3x (Nhanh x3)</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="slider-row">
+              <div class="slider-head">
+                <label for="vid-conf">Confidence</label>
+                <span class="mono val" id="vid-conf-val">0.25</span>
+              </div>
+              <input id="vid-conf" type="range" min="0.05" max="0.90" step="0.05" value="0.25" />
+            </div>
+
+            <button class="btn-primary" id="vid-run-btn" type="button">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <polygon points="6 4 20 12 6 20 6 4" />
+              </svg>
+              <span>Chạy phân tích Video</span>
+            </button>
+
+            <div class="job-progress hidden" id="vid-progress-wrap">
+              <div class="progress-meta">
+                <span id="vid-progress-text">Đang khởi tạo...</span>
+                <span class="mono" id="vid-progress-pct">0%</span>
+              </div>
+              <div class="progress-track">
+                <div class="progress-fill" id="vid-progress-fill"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="rail-section">
+            <div class="section-head">
+              <span class="eyebrow">Tổng hợp Lưu lượng</span>
+              <span class="mono meta-tag" id="vid-fps-tag">—</span>
+            </div>
+            <div class="hero-kpi">
+              <div>
+                <span class="kpi-label">Tổng lượt qua vạch</span>
+                <div class="hero-number mono" id="vid-total-crossings">—</div>
+              </div>
+              <div class="dir-split">
+                <div class="dir-item in">
+                  <span>IN</span>
+                  <strong class="mono" id="vid-total-in">—</strong>
+                </div>
+                <div class="dir-item out">
+                  <span>OUT</span>
+                  <strong class="mono" id="vid-total-out">—</strong>
+                </div>
+              </div>
+            </div>
+            <div class="kpi-row-3 compact">
+              <div class="kpi-cell">
+                <span class="kpi-label">Quỹ đạo</span>
+                <span class="kpi-value mono" id="vid-tracks">—</span>
+              </div>
+              <div class="kpi-cell">
+                <span class="kpi-label">Đỉnh đồng thời</span>
+                <span class="kpi-value mono" id="vid-peak">—</span>
+              </div>
+              <div class="kpi-cell">
+                <span class="kpi-label">Thời lượng</span>
+                <span class="kpi-value mono" id="vid-duration">—</span>
+              </div>
+            </div>
+            <div class="alert-stack" id="vid-alerts"></div>
+          </div>
+
+          <div class="rail-section rail-grow">
+            <div class="section-head">
+              <span class="eyebrow">Chi tiết theo lớp &amp; Báo cáo</span>
+            </div>
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Lớp</th>
+                  <th class="num">IN</th>
+                  <th class="num">OUT</th>
+                  <th class="num">Tổng</th>
+                </tr>
+              </thead>
+              <tbody id="vid-class-tbody"></tbody>
+            </table>
+
+            <div class="download-grid" id="vid-downloads">
+              <a class="dl-btn is-disabled" id="dl-video" href="#" download>MP4</a>
+              <a class="dl-btn is-disabled" id="dl-events" href="#" download>events.csv</a>
+              <a class="dl-btn is-disabled" id="dl-timeline" href="#" download>timeline.csv</a>
+              <a class="dl-btn is-disabled" id="dl-summary" href="#" download>summary.json</a>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- VIEW 3: MODEL BENCHMARK -->
+    <section id="view-benchmark" class="view" aria-label="So sánh benchmark các mô hình">
+      <div class="bench-layout">
+        <div class="bench-highlights" id="bench-highlights"></div>
+
+        <div class="bench-charts-grid">
+          <div class="chart-panel">
+            <div class="section-head">
+              <span class="eyebrow">Đánh đổi Tốc độ (FPS) vs Độ chính xác (mAP@50)</span>
+              <span class="hint-text">Kích thước điểm theo dung lượng MB</span>
+            </div>
+            <div class="svg-chart-wrap tall" id="bench-scatter-chart"></div>
+          </div>
+          <div class="chart-panel">
+            <div class="section-head">
+              <span class="eyebrow">AP@50 theo từng lớp đối tượng</span>
+              <span class="hint-text">970 ảnh tập test</span>
+            </div>
+            <div class="svg-chart-wrap tall" id="bench-perclass-chart"></div>
+          </div>
+        </div>
+
+        <div class="bench-table-panel">
+          <div class="section-head">
+            <span class="eyebrow">Bảng đánh giá chi tiết trên tập Test (970 ảnh)</span>
+            <span class="mono meta-tag">conf=0.25 • iou=0.45</span>
+          </div>
+          <div class="table-scroll">
+            <table class="data-table wide">
+              <thead>
+                <tr>
+                  <th>Mô hình</th>
+                  <th>Backend</th>
+                  <th>Thiết bị</th>
+                  <th class="num">mAP@50</th>
+                  <th class="num">mAP@50-95</th>
+                  <th class="num">Precision</th>
+                  <th class="num">Recall</th>
+                  <th class="num">F1</th>
+                  <th class="num">Latency (ms)</th>
+                  <th class="num">FPS</th>
+                  <th class="num">Size (MB)</th>
+                </tr>
+              </thead>
+              <tbody id="bench-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div class="chart-tooltip hidden" id="chart-tooltip" role="tooltip"></div>
+  <div class="toast-region" id="toast-region" aria-live="polite"></div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

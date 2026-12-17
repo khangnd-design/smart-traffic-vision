@@ -3,7 +3,9 @@
 from __future__ import annotations
 
 import base64
+import csv
 import json
+import tempfile
 import threading
 import uuid
 from pathlib import Path
@@ -14,7 +16,8 @@ import numpy as np
 import torch
 from fastapi import FastAPI, File, Form, HTTPException, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, Response
+from fastapi.staticfiles import StaticFiles
 
 from smart_traffic.config import Settings, load_settings
 from smart_traffic.pipeline import DetectorRegistry, analyze_image, analyze_video
@@ -26,6 +29,61 @@ ALLOWED_ARTIFACTS: dict[str, tuple[str, str]] = {
     "timeline": ("timeline.csv", "text/csv"),
     "summary": ("summary.json", "application/json"),
 }
+WEB_DIR = Path(__file__).resolve().parent / "web"
+
+
+def _read_timeline_csv(timeline_path: Path) -> list[dict[str, Any]]:
+    """Parse timeline.csv rows for chart rendering."""
+    if not timeline_path.exists():
+        return []
+    rows: list[dict[str, Any]] = []
+    with open(timeline_path, encoding="utf-8") as fh:
+        for row in csv.DictReader(fh):
+            rows.append(
+                {
+                    "interval_idx": int(row["interval_idx"]),
+                    "start_sec": float(row["start_sec"]),
+                    "end_sec": float(row["end_sec"]),
+                    "avg_objects": float(row["avg_objects"]),
+                    "crossings_in": int(row["crossings_in"]),
+                    "crossings_out": int(row["crossings_out"]),
+                    "crossings_total": int(row["crossings_total"]),
+                }
+            )
+    return rows
+
+
+def _extract_first_frame_response(video_path: Path) -> Response:
+    """Read first frame and metadata of a video file and return JPEG + metadata headers."""
+    cap = cv2.VideoCapture(str(video_path))
+    if not cap.isOpened():
+        raise HTTPException(status_code=400, detail="Unable to open video file.")
+    try:
+        width = int(cap.get(cv2.CAP_PROP_FRAME_WIDTH)) or 0
+        height = int(cap.get(cv2.CAP_PROP_FRAME_HEIGHT)) or 0
+        fps = float(cap.get(cv2.CAP_PROP_FPS)) or 25.0
+        frames = int(cap.get(cv2.CAP_PROP_FRAME_COUNT)) or 0
+        ok, frame = cap.read()
+        if not ok or frame is None:
+            raise HTTPException(status_code=400, detail="Video contains no readable frames.")
+    finally:
+        cap.release()
+
+    ok_enc, encoded = cv2.imencode(".jpg", frame, [int(cv2.IMWRITE_JPEG_QUALITY), 88])
+    if not ok_enc:
+        raise HTTPException(status_code=500, detail="Failed to encode preview frame.")
+
+    return Response(
+        content=encoded.tobytes(),
+        media_type="image/jpeg",
+        headers={
+            "X-Video-Width": str(width),
+            "X-Video-Height": str(height),
+            "X-Video-Fps": f"{fps:.2f}",
+            "X-Video-Frames": str(frames),
+            "Access-Control-Expose-Headers": "X-Video-Width, X-Video-Height, X-Video-Fps, X-Video-Frames",
+        },
+    )
 
 
 def create_app(settings: Settings | None = None) -> FastAPI:
@@ -49,6 +107,16 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.state.settings = cfg
     app.state.registry = registry
     app.state.jobs = jobs
+
+    if WEB_DIR.exists():
+        app.mount("/static", StaticFiles(directory=str(WEB_DIR)), name="static")
+
+    @app.get("/", include_in_schema=False)
+    def serve_index() -> FileResponse:
+        index_path = WEB_DIR / "index.html"
+        if not index_path.exists():
+            raise HTTPException(status_code=404, detail="Web console not found.")
+        return FileResponse(path=index_path, media_type="text/html")
 
     @app.get("/health")
     def health() -> dict[str, Any]:
@@ -200,6 +268,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
                     jobs[job_id]["status"] = "completed"
                     jobs[job_id]["progress"] = 100.0
                     jobs[job_id]["summary"] = summary.to_dict()
+                    jobs[job_id]["timeline"] = _read_timeline_csv(Path(summary.timeline_csv_path))
             except Exception as exc:
                 with jobs_lock:
                     jobs[job_id]["status"] = "failed"
@@ -232,6 +301,83 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         target = (job_dir / filename).resolve()
         if target.parent != job_dir.resolve() or not target.exists():
             raise HTTPException(status_code=404, detail=f"Artifact file missing: {filename}")
+        return FileResponse(path=target, media_type=media_type, filename=filename)
+
+    @app.get("/benchmarks")
+    def get_benchmarks() -> dict[str, Any]:
+        if not cfg.benchmark_json.exists():
+            return {"split": "test", "classes": cfg.classes, "models": {}}
+        try:
+            data = json.loads(cfg.benchmark_json.read_text(encoding="utf-8"))
+            return data if isinstance(data, dict) else {"split": "test", "classes": cfg.classes, "models": {}}
+        except json.JSONDecodeError:
+            return {"split": "test", "classes": cfg.classes, "models": {}}
+
+    @app.get("/samples/images")
+    def list_sample_images() -> dict[str, list[str]]:
+        test_dir = cfg.dataset_root / "test" / "images"
+        if not test_dir.exists():
+            return {"images": []}
+        names = sorted(
+            p.name for p in test_dir.iterdir() if p.is_file() and p.suffix.lower() in {".jpg", ".jpeg", ".png"}
+        )[:24]
+        return {"images": names}
+
+    @app.get("/samples/images/{filename}")
+    def get_sample_image(filename: str) -> FileResponse:
+        if not filename or "/" in filename or "\\" in filename or ".." in filename:
+            raise HTTPException(status_code=400, detail="Invalid filename.")
+        test_dir = (cfg.dataset_root / "test" / "images").resolve()
+        target = (test_dir / filename).resolve()
+        if target.parent != test_dir or not target.is_file():
+            raise HTTPException(status_code=404, detail=f"Sample image not found: {filename}")
+        return FileResponse(path=target)
+
+    @app.get("/samples/video/frame")
+    def get_sample_video_frame() -> Response:
+        if not cfg.sample_video.exists():
+            raise HTTPException(status_code=404, detail="Sample video not found.")
+        return _extract_first_frame_response(cfg.sample_video)
+
+    @app.post("/video/preview-frame")
+    async def preview_uploaded_video_frame(file: Annotated[UploadFile, File(...)]) -> Response:
+        content = await file.read()
+        if not content:
+            raise HTTPException(status_code=400, detail="Empty video upload.")
+        suffix = Path(file.filename or "upload.mp4").suffix or ".mp4"
+        tmp_path: Path | None = None
+        try:
+            with tempfile.NamedTemporaryFile(delete=False, suffix=suffix) as tmp:
+                tmp.write(content)
+                tmp_path = Path(tmp.name)
+            return _extract_first_frame_response(tmp_path)
+        finally:
+            if tmp_path is not None and tmp_path.exists():
+                tmp_path.unlink(missing_ok=True)
+
+    @app.get("/demo/sample-result")
+    def get_sample_demo_result() -> dict[str, Any]:
+        demo_dir = cfg.outputs_dir / "sample_demo"
+        summary_path = demo_dir / "summary.json"
+        if not summary_path.exists():
+            return {"available": False, "summary": None, "timeline": []}
+        try:
+            summary_data = json.loads(summary_path.read_text(encoding="utf-8"))
+        except json.JSONDecodeError:
+            return {"available": False, "summary": None, "timeline": []}
+
+        timeline_rows = _read_timeline_csv(demo_dir / "timeline.csv")
+        return {"available": True, "summary": summary_data, "timeline": timeline_rows}
+
+    @app.get("/demo/sample-result/{artifact}")
+    def download_sample_demo_artifact(artifact: str) -> FileResponse:
+        if artifact not in ALLOWED_ARTIFACTS:
+            raise HTTPException(status_code=400, detail=f"Invalid artifact '{artifact}'.")
+        demo_dir = (cfg.outputs_dir / "sample_demo").resolve()
+        filename, media_type = ALLOWED_ARTIFACTS[artifact]
+        target = (demo_dir / filename).resolve()
+        if target.parent != demo_dir or not target.exists():
+            raise HTTPException(status_code=404, detail=f"Demo artifact missing: {filename}")
         return FileResponse(path=target, media_type=media_type, filename=filename)
 
     return app

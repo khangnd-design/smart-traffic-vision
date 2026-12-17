@@ -58,3 +58,37 @@ def test_detect_image_and_error_handling() -> None:
 
     # Verify cv2 can decode a valid image
     assert cv2.imread(str(test_imgs[0])) is not None
+
+
+def test_web_ui_and_sample_endpoints() -> None:
+    client = TestClient(create_app())
+
+    r_root = client.get("/")
+    assert r_root.status_code == 200
+    assert "Smart Traffic Vision" in r_root.text
+
+    r_bench = client.get("/benchmarks")
+    assert r_bench.status_code == 200
+    assert "models" in r_bench.json()
+
+    r_imgs = client.get("/samples/images")
+    assert r_imgs.status_code == 200
+    imgs = r_imgs.json()["images"]
+    assert isinstance(imgs, list)
+    if imgs:
+        r_one = client.get(f"/samples/images/{imgs[0]}")
+        assert r_one.status_code == 200
+
+    # Path traversal protection
+    r_trav = client.get("/samples/images/..%2F..%2Fpyproject.toml")
+    assert r_trav.status_code in (400, 404)
+
+    r_vframe = client.get("/samples/video/frame")
+    assert r_vframe.status_code == 200
+    assert r_vframe.headers["content-type"].startswith("image/jpeg")
+    assert "X-Video-Width" in r_vframe.headers
+
+    r_demo = client.get("/demo/sample-result")
+    assert r_demo.status_code == 200
+    assert "available" in r_demo.json()
+

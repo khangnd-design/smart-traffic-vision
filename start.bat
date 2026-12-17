@@ -28,23 +28,15 @@ echo.
 
 netstat -ano | findstr /C:":8000 " | findstr /C:"LISTENING" >nul 2>&1
 if errorlevel 1 (
-    echo [1/2] Dang khoi dong FastAPI Backend - port 8000...
-    start "Smart Traffic API 8000" /D "%ROOT%" cmd /k ""%PY%" -m uvicorn app.api:app --host 127.0.0.1 --port 8000 --app-dir "%ROOT%""
+    echo [1/1] Dang khoi dong Smart Traffic Vision Server - port 8000...
+    start "Smart Traffic Vision 8000" /D "%ROOT%" cmd /k ""%PY%" -m uvicorn app.api:app --host 127.0.0.1 --port 8000 --app-dir "%ROOT%""
 ) else (
-    echo [1/2] FastAPI Backend da chay san tren port 8000.
-)
-
-netstat -ano | findstr /C:":8501 " | findstr /C:"LISTENING" >nul 2>&1
-if errorlevel 1 (
-    echo [2/2] Dang khoi dong Streamlit Dashboard - port 8501...
-    start "Smart Traffic Dashboard 8501" /D "%ROOT%" cmd /k ""%PY%" -m streamlit run "%ROOT%\app\dashboard.py" --server.address 127.0.0.1 --server.port 8501 --server.headless true"
-) else (
-    echo [2/2] Streamlit Dashboard da chay san tren port 8501.
+    echo [1/1] Smart Traffic Vision Server da chay san tren port 8000.
 )
 
 set "READY=0"
 for /L %%I in (1,1,15) do (
-    netstat -ano | findstr /C:":8501 " | findstr /C:"LISTENING" >nul 2>&1
+    netstat -ano | findstr /C:":8000 " | findstr /C:"LISTENING" >nul 2>&1
     if not errorlevel 1 (
         set "READY=1"
         goto :server_ready
@@ -54,16 +46,16 @@ for /L %%I in (1,1,15) do (
 
 :server_ready
 echo.
-echo   - Web Dashboard: http://localhost:8501
-echo   - API Docs:      http://localhost:8000/docs
+echo   - Web Console: http://localhost:8000
+echo   - API Docs:    http://localhost:8000/docs
 echo.
-echo (Dong 2 cua so server khi ban muon tat he thong.)
+echo (Dong cua so server khi ban muon tat he thong.)
 
 if "%OPEN_BROWSER%"=="1" (
     if "%READY%"=="1" (
-        start "" "http://localhost:8501"
+        start "" "http://localhost:8000"
     ) else (
-        echo [CANH BAO] Dashboard khoi dong lau hon du kien. Hay mo thu cong: http://localhost:8501
+        echo [CANH BAO] Server khoi dong lau hon du kien. Hay mo thu cong: http://localhost:8000
     )
 )
 

@@ -73,14 +73,14 @@ uv pip install --python .venv\Scripts\python.exe torch torchvision --index-url h
 uv pip install --python .venv\Scripts\python.exe -e .
 ```
 
-### Chạy Web Dashboard & API
+### Chạy Web Console & API
 ```powershell
 # Cách 1 (Nhanh nhất): Nháy đúp file start.bat ở thư mục gốc (hoặc chạy .\start.bat)
-# Tự bật FastAPI (8000), Streamlit (8501) và mở trình duyệt
+# Tự bật FastAPI + Web Operations Console (http://localhost:8000) và mở trình duyệt
 
-# Cách 2: Mở 2 terminal riêng:
-.\scripts\start_api.ps1         # Swagger Docs: http://127.0.0.1:8000/docs
-.\scripts\start_dashboard.ps1   # Web UI:       http://127.0.0.1:8501
+# Cách 2: Chạy trực tiếp bằng PowerShell:
+.\scripts\start_api.ps1         # Web Console: http://127.0.0.1:8000 | Swagger: http://127.0.0.1:8000/docs
+.\scripts\start_dashboard.ps1   # (Tùy chọn) Streamlit legacy UI: http://127.0.0.1:8501
 ```
 
 ### Chạy CLI (Train / Evaluate / Video Demo / Test)
