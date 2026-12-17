@@ -1,0 +1,264 @@
+{
+  "split": "test",
+  "classes": [
+    "bus",
+    "construction",
+    "cyclist",
+    "pedestrian",
+    "vehicle"
+  ],
+  "models": {
+    "fasterrcnn": {
+      "model_key": "fasterrcnn",
+      "display_name": "Faster R-CNN MobileNetV3",
+      "backend": "torchvision",
+      "device": "cuda:0",
+      "size_mb": 72.58,
+      "latency_ms": 18.84,
+      "fps": 53.09,
+      "num_images": 970,
+      "conf_threshold": 0.25,
+      "mAP50": 0.42,
+      "mAP50_95": 0.2083,
+      "macro_precision": 0.4501,
+      "macro_recall": 0.4298,
+      "macro_f1": 0.4296,
+      "per_class": {
+        "bus": {
+          "gt_count": 134,
+          "pred_count": 130,
+          "ap50": 0.5401,
+          "ap50_95": 0.3122,
+          "precision": 0.5615,
+          "recall": 0.5448,
+          "f1": 0.553
+        },
+        "construction": {
+          "gt_count": 1304,
+          "pred_count": 801,
+          "ap50": 0.2979,
+          "ap50_95": 0.1038,
+          "precision": 0.4469,
+          "recall": 0.2745,
+          "f1": 0.3401
+        },
+        "cyclist": {
+          "gt_count": 126,
+          "pred_count": 88,
+          "ap50": 0.3574,
+          "ap50_95": 0.182,
+          "precision": 0.4659,
+          "recall": 0.3254,
+          "f1": 0.3832
+        },
+        "pedestrian": {
+          "gt_count": 1401,
+          "pred_count": 2163,
+          "ap50": 0.2739,
+          "ap50_95": 0.0939,
+          "precision": 0.2552,
+          "recall": 0.394,
+          "f1": 0.3098
+        },
+        "vehicle": {
+          "gt_count": 9424,
+          "pred_count": 11045,
+          "ap50": 0.6304,
+          "ap50_95": 0.3496,
+          "precision": 0.5207,
+          "recall": 0.6103,
+          "f1": 0.5619
+        }
+      }
+    },
+    "retinanet": {
+      "model_key": "retinanet",
+      "display_name": "RetinaNet ResNet50 FPN v2",
+      "backend": "torchvision",
+      "device": "cuda:0",
+      "size_mb": 139.31,
+      "latency_ms": 61.92,
+      "fps": 16.15,
+      "num_images": 970,
+      "conf_threshold": 0.25,
+      "mAP50": 0.0,
+      "mAP50_95": 0.0,
+      "macro_precision": 0.0,
+      "macro_recall": 0.0,
+      "macro_f1": 0.0,
+      "per_class": {
+        "bus": {
+          "gt_count": 134,
+          "pred_count": 0,
+          "ap50": 0.0,
+          "ap50_95": 0.0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0
+        },
+        "construction": {
+          "gt_count": 1304,
+          "pred_count": 0,
+          "ap50": 0.0,
+          "ap50_95": 0.0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0
+        },
+        "cyclist": {
+          "gt_count": 126,
+          "pred_count": 0,
+          "ap50": 0.0,
+          "ap50_95": 0.0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0
+        },
+        "pedestrian": {
+          "gt_count": 1401,
+          "pred_count": 0,
+          "ap50": 0.0,
+          "ap50_95": 0.0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0
+        },
+        "vehicle": {
+          "gt_count": 9424,
+          "pred_count": 0,
+          "ap50": 0.0,
+          "ap50_95": 0.0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0
+        }
+      }
+    },
+    "yolo11s_pt": {
+      "model_key": "yolo11s_pt",
+      "display_name": "YOLO11s (PyTorch)",
+      "backend": "yolo",
+      "device": "cuda:0",
+      "size_mb": 18.29,
+      "latency_ms": 30.23,
+      "fps": 33.08,
+      "num_images": 970,
+      "conf_threshold": 0.25,
+      "mAP50": 0.7685,
+      "mAP50_95": 0.4795,
+      "macro_precision": 0.7641,
+      "macro_recall": 0.6898,
+      "macro_f1": 0.7206,
+      "per_class": {
+        "bus": {
+          "gt_count": 134,
+          "pred_count": 153,
+          "ap50": 0.8241,
+          "ap50_95": 0.6405,
+          "precision": 0.7059,
+          "recall": 0.806,
+          "f1": 0.7526
+        },
+        "construction": {
+          "gt_count": 1304,
+          "pred_count": 964,
+          "ap50": 0.6806,
+          "ap50_95": 0.3306,
+          "precision": 0.7614,
+          "recall": 0.5629,
+          "f1": 0.6473
+        },
+        "cyclist": {
+          "gt_count": 126,
+          "pred_count": 116,
+          "ap50": 0.719,
+          "ap50_95": 0.4654,
+          "precision": 0.6983,
+          "recall": 0.6429,
+          "f1": 0.6694
+        },
+        "pedestrian": {
+          "gt_count": 1401,
+          "pred_count": 1075,
+          "ap50": 0.7184,
+          "ap50_95": 0.3512,
+          "precision": 0.786,
+          "recall": 0.6031,
+          "f1": 0.6826
+        },
+        "vehicle": {
+          "gt_count": 9424,
+          "pred_count": 9045,
+          "ap50": 0.9006,
+          "ap50_95": 0.6099,
+          "precision": 0.869,
+          "recall": 0.834,
+          "f1": 0.8512
+        }
+      }
+    },
+    "yolo11s_onnx": {
+      "model_key": "yolo11s_onnx",
+      "display_name": "YOLO11s (ONNX)",
+      "backend": "yolo",
+      "device": "cpu",
+      "size_mb": 36.14,
+      "latency_ms": 48.97,
+      "fps": 20.42,
+      "num_images": 970,
+      "conf_threshold": 0.25,
+      "mAP50": 0.7685,
+      "mAP50_95": 0.4795,
+      "macro_precision": 0.7642,
+      "macro_recall": 0.6899,
+      "macro_f1": 0.7207,
+      "per_class": {
+        "bus": {
+          "gt_count": 134,
+          "pred_count": 153,
+          "ap50": 0.824,
+          "ap50_95": 0.6405,
+          "precision": 0.7059,
+          "recall": 0.806,
+          "f1": 0.7526
+        },
+        "construction": {
+          "gt_count": 1304,
+          "pred_count": 965,
+          "ap50": 0.6806,
+          "ap50_95": 0.3307,
+          "precision": 0.7617,
+          "recall": 0.5637,
+          "f1": 0.6479
+        },
+        "cyclist": {
+          "gt_count": 126,
+          "pred_count": 116,
+          "ap50": 0.7191,
+          "ap50_95": 0.4654,
+          "precision": 0.6983,
+          "recall": 0.6429,
+          "f1": 0.6694
+        },
+        "pedestrian": {
+          "gt_count": 1401,
+          "pred_count": 1075,
+          "ap50": 0.7182,
+          "ap50_95": 0.3512,
+          "precision": 0.786,
+          "recall": 0.6031,
+          "f1": 0.6826
+        },
+        "vehicle": {
+          "gt_count": 9424,
+          "pred_count": 9046,
+          "ap50": 0.9007,
+          "ap50_95": 0.6099,
+          "precision": 0.8689,
+          "recall": 0.834,
+          "f1": 0.8511
+        }
+      }
+    }
+  }
+}

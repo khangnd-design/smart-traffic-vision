@@ -1,0 +1,66 @@
+project_name: "Smart Traffic Vision"
+
+classes:
+  - bus
+  - construction
+  - cyclist
+  - pedestrian
+  - vehicle
+
+class_colors:
+  bus: [255, 165, 0]          # Orange (RGB)
+  construction: [239, 68, 68] # Red
+  cyclist: [16, 185, 129]     # Emerald
+  pedestrian: [168, 85, 247]  # Purple
+  vehicle: [59, 130, 246]     # Blue
+
+paths:
+  dataset_root: "data_chinhthuc"
+  dataset_yaml: "configs/dataset.yaml"
+  sample_video: "samples/traffic_counting_final.mp4"
+  benchmark_json: "artifacts/benchmarks/benchmark_results.json"
+  benchmark_md: "artifacts/benchmarks/benchmark_table.md"
+  outputs_dir: "artifacts/outputs"
+
+inference:
+  device: "auto"
+  default_model: "yolo11s_pt"
+  conf: 0.25
+  iou: 0.45
+  high_density_threshold: 12
+
+models:
+  yolo11s_pt:
+    display_name: "YOLO11s (PyTorch)"
+    backend: "yolo"
+    weights: "artifacts/models/yolo11s_best.pt"
+    imgsz: 640
+  yolo11s_onnx:
+    display_name: "YOLO11s (ONNX)"
+    backend: "yolo"
+    weights: "artifacts/models/yolo11s_best.onnx"
+    imgsz: 640
+  fasterrcnn:
+    display_name: "Faster R-CNN MobileNetV3"
+    backend: "torchvision"
+    arch: "fasterrcnn_mobilenet_v3_large_fpn"
+    weights: "vehicle_rcnn/vehicle_rcnn/best_model.pth"
+    max_side: 512
+  retinanet:
+    display_name: "RetinaNet ResNet50 FPN v2"
+    backend: "torchvision"
+    arch: "retinanet_resnet50_fpn_v2"
+    weights: "retinanet_outputs/best_retinanet.pth"
+    max_side: 480
+
+tracking:
+  track_activation_threshold: 0.25
+  lost_track_buffer: 30
+  minimum_matching_threshold: 0.8
+  frame_rate: 30
+  default_line:
+    name: "Main Counting Line"
+    x1_ratio: 0.10
+    y1_ratio: 0.60
+    x2_ratio: 0.90
+    y2_ratio: 0.60

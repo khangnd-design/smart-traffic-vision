@@ -1,0 +1,10 @@
+{
+  "model": "yolo11s.pt",
+  "epochs_requested": 12,
+  "batch_size": 16,
+  "imgsz": 640,
+  "test_mAP50": 0.7333,
+  "test_mAP50_95": 0.4457,
+  "test_precision": 0.7366,
+  "test_recall": 0.6539
+}

@@ -1,0 +1,12 @@
+path: d:/k4/CPV project/data_chinhthuc
+train: train/images
+val: valid/images
+test: test/images
+
+nc: 5
+names:
+  0: bus
+  1: construction
+  2: cyclist
+  3: pedestrian
+  4: vehicle
