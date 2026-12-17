@@ -117,7 +117,7 @@ def main() -> int:
     parser.add_argument(
         "--models",
         nargs="+",
-        default=["fasterrcnn", "retinanet", "yolo11s_pt", "yolo11s_onnx"],
+        default=["fasterrcnn", "yolo11s_pt", "yolo11s_onnx"],
         help="Model keys defined in configs/default.yaml",
     )
     parser.add_argument("--split", default="test", choices=["train", "valid", "test"])

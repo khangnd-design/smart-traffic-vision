@@ -46,12 +46,6 @@ models:
     arch: "fasterrcnn_mobilenet_v3_large_fpn"
     weights: "vehicle_rcnn/vehicle_rcnn/best_model.pth"
     max_side: 512
-  retinanet:
-    display_name: "RetinaNet ResNet50 FPN v2"
-    backend: "torchvision"
-    arch: "retinanet_resnet50_fpn_v2"
-    weights: "retinanet_outputs/best_retinanet.pth"
-    max_side: 480
 
 tracking:
   track_activation_threshold: 0.25

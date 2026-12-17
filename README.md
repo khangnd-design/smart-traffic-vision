@@ -1,13 +1,13 @@
 # Smart Traffic Vision
 
-Hệ thống nhận diện đa đối tượng giao thông, theo dõi quỹ đạo (**ByteTrack**), đếm lưu lượng qua vạch (**Line Crossing**), phân tích mật độ & cảnh báo sự cố (**FastAPI + Streamlit Dashboard**).
+Hệ thống nhận diện đa đối tượng giao thông, theo dõi quỹ đạo (**ByteTrack**), đếm lưu lượng qua vạch (**Line Crossing**), phân tích mật độ & cảnh báo sự cố (**FastAPI + Operations Web Console**).
 
 ## 1. Tính năng chính
 - **Nhận diện 5 lớp giao thông:** `bus`, `construction`, `cyclist`, `pedestrian`, `vehicle` (trên cả ảnh ngày & đêm).
-- **Đa mô hình hợp nhất:** Hỗ trợ **YOLO11s (PyTorch)**, **YOLO11s (ONNX)**, **Faster R-CNN MobileNetV3**, và **RetinaNet ResNet50 FPN v2**.
+- **Đa mô hình hỗ trợ:** **YOLO11s (PyTorch)**, **YOLO11s (ONNX)** và **Faster R-CNN MobileNetV3**.
 - **Tracking & Đếm lưu lượng qua vạch:** Tích hợp `BYTETracker` + `LineCrossCounter` đếm 2 chiều (`IN` / `OUT`) theo từng lớp, chống đếm trùng khi dao động quanh vạch.
 - **Phân tích & Xuất báo cáo:** Xuất video H.264 gắn nhãn, `events.csv`, `timeline.csv` (theo mốc 5s), `summary.json`, kèm cảnh báo vùng thi công (`construction`) và mật độ cao.
-- **REST API & Web Dashboard:** Giao diện **Streamlit** (3 tab: Phân tích Ảnh, Đếm lưu lượng Video, So sánh Mô hình) và **FastAPI** với Swagger docs (`/docs`).
+- **REST API & Web Console:** Giao diện **Operations Console** thiết kế riêng (`app/web/`: Phân tích Ảnh, Lưu lượng Video, Benchmark Mô hình) và **FastAPI** với Swagger docs (`/docs`).
 
 ---
 
@@ -35,8 +35,8 @@ Hệ thống nhận diện đa đối tượng giao thông, theo dõi quỹ đ�
 
 ```text
 ├── app/
-│   ├── api.py              # FastAPI REST backend (/health, /models, /detect/image, /analyze/video)
-│   └── dashboard.py        # Streamlit Dashboard (3 tabs)
+│   ├── web/                # Bespoke Operations Web Console (HTML/CSS/JS)
+│   └── api.py              # FastAPI REST backend & static console host
 ├── configs/
 │   ├── dataset.yaml        # Cấu hình dataset 5 lớp
 │   └── default.yaml        # Cấu hình model, tracking, threshold
@@ -44,8 +44,7 @@ Hệ thống nhận diện đa đối tượng giao thông, theo dõi quỹ đ�
 │   ├── train_yolo.py       # Huấn luyện YOLO11s & export ONNX
 │   ├── evaluate.py         # Benchmark thống nhất trên tập test
 │   ├── run_video.py        # CLI phân tích video & xuất báo cáo
-│   ├── start_api.ps1       # Khởi chạy FastAPI
-│   └── start_dashboard.ps1 # Khởi chạy Streamlit Dashboard
+│   └── start_api.ps1       # Khởi chạy FastAPI + Web Console
 ├── src/smart_traffic/
 │   ├── detectors/          # Unified BaseDetector, YoloDetector, TorchvisionDetector
 │   ├── config.py           # Settings & class definitions
@@ -57,8 +56,7 @@ Hệ thống nhận diện đa đối tượng giao thông, theo dõi quỹ đ�
 │   ├── visualizer.py       # OpenCV bbox, trails & HUD renderer
 │   └── pipeline.py         # DetectorRegistry, analyze_image, analyze_video (H.264)
 ├── tests/                  # Pytest unit & API integration tests
-├── experiments/notebooks/  # Notebooks thử nghiệm ban đầu
-├── archive/                # Dữ liệu/lab cũ không thuộc pipeline chính
+├── start.bat               # Khởi chạy nhanh 1-click trên Windows
 └── pyproject.toml
 ```
 
@@ -80,7 +78,6 @@ uv pip install --python .venv\Scripts\python.exe -e .
 
 # Cách 2: Chạy trực tiếp bằng PowerShell:
 .\scripts\start_api.ps1         # Web Console: http://127.0.0.1:8000 | Swagger: http://127.0.0.1:8000/docs
-.\scripts\start_dashboard.ps1   # (Tùy chọn) Streamlit legacy UI: http://127.0.0.1:8501
 ```
 
 ### Chạy CLI (Train / Evaluate / Video Demo / Test)
